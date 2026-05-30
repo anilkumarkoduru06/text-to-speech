@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Text-to-Speech Demo</title>
+    <style>
+      body { font-family: Arial, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+      .card { border: 1px solid #ddd; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 6px rgba(0,0,0,.05); }
+      .field { margin-bottom: 1rem; }
+      label { display: block; margin-bottom: .4rem; font-weight: 600; }
+      textarea, select, input[type=range] { width: 100%; }
+      textarea { min-height: 140px; padding: .6rem; }
+      .actions { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+      .error { color: #a33; margin-bottom: 1rem; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Text-to-Speech Generator</h1>
+      <p>Enter text, choose a voice, and adjust rate and volume.</p>
+
+      {% if error %}
+        <div class="error">{{ error }}</div>
+      {% endif %}
+
+      <form method="post">
+        <div class="field">
+          <label for="text">Text to speak</label>
+          <textarea id="text" name="text">{{ form_data.text }}</textarea>
+        </div>
+
+        <div class="field">
+          <label for="voice">Voice selection</label>
+          <select id="voice" name="voice">
+            {% for voice in voices %}
+              <option value="{{ voice.id }}" {% if voice.id == form_data.voice %}selected{% endif %}>
+                {{ voice.name }} {% if voice.gender %}({{ voice.gender }}){% endif %} {% if voice.language %}- {{ voice.language }}{% endif %}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="rate">Speech rate: <span id="rateValue">{{ form_data.rate }}</span></label>
+          <input id="rate" name="rate" type="range" min="80" max="300" value="{{ form_data.rate }}" oninput="rateValue.textContent = this.value" />
+        </div>
+
+        <div class="field">
+          <label for="volume">Volume: <span id="volumeValue">{{ form_data.volume }}</span></label>
+          <input id="volume" name="volume" type="range" min="0" max="1" step="0.1" value="{{ form_data.volume }}" oninput="volumeValue.textContent = this.value" />
+        </div>
+
+        <div class="actions">
+          <button type="submit">Generate Speech</button>
+        </div>
+      </form>
+
+      {% if audio_file %}
+        <hr />
+        <div class="field">
+          <strong>Engine:</strong> {{ backend }}
+        </div>
+        <h2>Playback</h2>
+        <audio controls>
+          <source src="{{ url_for('static', filename='audio/' ~ audio_file) }}" type="{{ audio_type }}" />
+          Your browser does not support audio playback.
+        </audio>
+      {% endif %}
+    </div>
+  </body>
+</html>
